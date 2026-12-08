@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - KicksStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4"><i class="bi bi-credit-card me-2"></i>Checkout Pemesanan</h2>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 p-4">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.nama_pembeli.label(class="form-label fw-bold") }}
+                        {{ form.nama_pembeli(class="form-control" + (" is-invalid" if form.nama_pembeli.errors else "")) }}
+                        {% for e in form.nama_pembeli.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.no_hp.label(class="form-label fw-bold") }}
+                            {{ form.no_hp(class="form-control" + (" is-invalid" if form.no_hp.errors else "")) }}
+                            {% for e in form.no_hp.errors %}
+                            <div class="invalid-feedback">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.pembayaran.label(class="form-label fw-bold") }}
+                            {{ form.pembayaran(class="form-select") }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.alamat.label(class="form-label fw-bold") }}
+                        {{ form.alamat(class="form-control" + (" is-invalid" if form.alamat.errors else ""), rows="3") }}
+                        {% for e in form.alamat.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+                    {{ form.submit(class="btn btn-success btn-lg w-100 mt-2") }}
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 p-4">
+                <h5 class="fw-bold border-bottom pb-2 mb-3">Rincian Pesanan</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in items %}
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <div>
+                            <h6 class="my-0 fw-bold">{{ item.sepatu.nama }}</h6>
+                            <small class="text-muted">{{ item.qty }} x Rp {{ item.sepatu.harga | rupiah }}</small>
+                        </div>
+                        <span class="fw-bold">Rp {{ item.subtotal | rupiah }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-3">
+                    <span>Total Bayar:</span>
+                    <span class="text-primary">Rp {{ total_harga | rupiah }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

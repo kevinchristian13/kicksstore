@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Sepatu - Admin KicksStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="bi bi-plus-square me-2"></i>Tambah Produk Sepatu Baru</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.nama.label(class="form-label fw-bold") }}
+                            {{ form.nama(class="form-control" + (" is-invalid" if form.nama.errors else ""), placeholder="Contoh: Nike Dunk Low Retro") }}
+                            {% for e in form.nama.errors %}
+                            <div class="invalid-feedback">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                {{ form.kategori.label(class="form-label fw-bold") }}
+                                {{ form.kategori(class="form-select") }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.harga.label(class="form-label fw-bold") }}
+                                {{ form.harga(class="form-control" + (" is-invalid" if form.harga.errors else ""), placeholder="Contoh: 1500000") }}
+                                {% for e in form.harga.errors %}
+                                <div class="invalid-feedback">{{ e }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.stok.label(class="form-label fw-bold") }}
+                            {{ form.stok(class="form-control" + (" is-invalid" if form.stok.errors else ""), placeholder="Contoh: 10") }}
+                            {% for e in form.stok.errors %}
+                            <div class="invalid-feedback">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.deskripsi.label(class="form-label fw-bold") }}
+                            {{ form.deskripsi(class="form-control", rows="3", placeholder="Deskripsi singkat sepatu...") }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.gambar.label(class="form-label fw-bold") }}
+                            {{ form.gambar(class="form-control" + (" is-invalid" if form.gambar.errors else "")) }}
+                            {% for e in form.gambar.errors %}
+                            <div class="invalid-feedback">{{ e }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Batal</a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Login - KicksStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-lock display-4 text-primary"></i>
+                    <h3 class="fw-bold mt-2">Login Akun</h3>
+                    <p class="text-muted small">Masuk sebagai Admin atau Pelanggan</p>
+                </div>
+
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label fw-bold") }}
+                        {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Masukkan username") }}
+                        {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label fw-bold") }}
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Masukkan password") }}
+                        {% for error in form.password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary w-100 btn-lg mt-2") }}
+                </form>
+
+                <div class="alert alert-light border mt-4 mb-0 small">
+                    <strong>Akun Demo Pengujian:</strong><br>
+                    Admin: <code>admin</code> / <code>admin123</code><br>
+                    Pelanggan: <code>kevin</code> / <code>kevin123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
