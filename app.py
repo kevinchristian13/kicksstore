@@ -104,7 +104,7 @@ def role_required(*roles):
 # --- ROUTE PUBLIK (Pertemuan 9 & 10) ---
 @app.route("/")
 def home():
-    unggulan = data_sepatu[:3]
+    unggulan = data_sepatu[:4]
     return render_template("index.html", produk_unggulan=unggulan)
 
 @app.route("/produk")
