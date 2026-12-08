@@ -42,7 +42,7 @@ data_sepatu = [
         "harga": 1649000,
         "stok": 12,
         "deskripsi": "Sneakers bergaya lari tahun 2000-an dengan lapisan mesh bernapas dan detail aksen serba hitam.",
-        "gambar": "img/uploads/NIKE+P-6000.avif"
+        "gambar": "img/nike-p-6000.avif"
     },
     {
         "id": 2,
@@ -51,7 +51,7 @@ data_sepatu = [
         "harga": 1499000,
         "stok": 8,
         "deskripsi": "Siluet klasik berbahan suede biru cerah dengan tiga garis kontras dan sol karet serasi.",
-        "gambar": "img/uploads/adidas bali.jpg"
+        "gambar": "img/adidas-bali.jpg"
     },
     {
         "id": 3,
@@ -60,7 +60,7 @@ data_sepatu = [
         "harga": 1999000,
         "stok": 4,
         "deskripsi": "Sneakers retro bernuansa navy dengan kombinasi suede, mesh, dan bantalan midsole yang empuk.",
-        "gambar": "img/uploads/nb 2022r.jpg"
+        "gambar": "img/nb-2022r.jpg"
     },
     {
         "id": 4,
@@ -69,7 +69,7 @@ data_sepatu = [
         "harga": 2499000,
         "stok": 6,
         "deskripsi": "Sepatu lari performa tinggi berwarna pink mencolok dengan bantalan responsif untuk kecepatan maksimal.",
-        "gambar": "img/uploads/adizero adios pro 4.jpg"
+        "gambar": "img/adizero-adios-pro-4.jpg"
     }
 ]
 
