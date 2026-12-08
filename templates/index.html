@@ -40,9 +40,9 @@
             <div class="card card-product h-100 shadow-sm position-relative">
                 <span class="badge badge-kategori">{{ sepatu.kategori | title }}</span>
                 <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="thumb d-block">
-                    <img src="{{ url_for('static', filename='img/nike-p-6000.avif') }}"
-                      alt="Nike P-6000 Triple Black"
-                      data-fallback="{{ url_for('static', filename='img/placeholder.svg') }}">
+<img src="{{ url_for('static', filename=sepatu.gambar) }}"
+     alt="{{ sepatu.nama }}"
+     data-fallback="{{ url_for('static', filename='img/placeholder.svg') }}">
                 </a>
                 <div class="card-body d-flex flex-column p-4">
                     <h5 class="card-title fw-bold">{{ sepatu.nama }}</h5>
