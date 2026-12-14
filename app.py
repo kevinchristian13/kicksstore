@@ -12,7 +12,11 @@ from db import get_db_connection, sinkronkan_password_awal
 
 app = Flask(__name__)
 app.config.from_object(Config)
-os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+try:
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+except OSError:
+    pass
+
 
 jwt = JWTManager(app)
 
@@ -530,8 +534,16 @@ def tambah_produk():
         file = form.gambar.data
         if file and file.filename:
             filename = secure_filename(file.filename)
-            file.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
-            gambar_path = f"img/uploads/{filename}"
+            if filename:
+                upload_dir = app.config["UPLOAD_FOLDER"]
+                try:
+                    os.makedirs(upload_dir, exist_ok=True)
+                    file.save(os.path.join(upload_dir, filename))
+                    if not os.environ.get("VERCEL"):
+                        gambar_path = f"img/uploads/{filename}"
+                except OSError:
+                    flash("Upload file lokal tidak tersedia di hosting ini; memakai gambar default.", "warning")
+
 
         conn = get_db_connection()
         try:
@@ -1008,13 +1020,67 @@ def pesanan_saya():
 @login_required
 @customer_only
 def konfirmasi_diterima_customer(kode):
-    pesanan = cari_pesanan(kode)
-    if not pesanan or pesanan["username"] != session.get("username"):
-        abort(404)
+    kode_bersih = (kode or "").strip()
+    pesanan = cari_pesanan(kode_bersih)
+    if not pesanan:
+        flash("Pesanan tidak ditemukan.", "danger")
+        return redirect(url_for("pesanan_saya"))
 
     if pesanan["status"] != "Sedang Diantar":
         flash("Pesanan hanya bisa dikonfirmasi diterima setelah berstatus Sedang Diantar.", "warning")
-        return redirect(url_for("pesanan_saya", kode=kode))
+        return redirect(url_for("pesanan_saya", kode=kode_bersih))
+
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE pesanan
+                SET status = %s, diterima_customer = TRUE, lokasi_terkini = %s
+                WHERE id = %s
+                """,
+                (
+                    "Selesai (Diterima Customer)",
+                    f"Sudah sampai di tangan pelanggan ({pesanan['alamat']})",
+                    pesanan["id"]
+                )
+            )
+            cur.execute(
+                "INSERT INTO riwayat_pesanan (pesanan_id, waktu, catatan) VALUES (%s, NOW(), %s)",
+                (pesanan["id"], "Pelanggan mengonfirmasi barang sudah diterima dengan baik.")
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    flash(f"Terima kasih! Pesanan {kode_bersih} telah dikonfirmasi sampai di tangan Anda.", "success")
+    return redirect(url_for("pesanan_saya", kode=kode_bersih))
+
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE pesanan
+                SET status = %s, diterima_customer = TRUE, lokasi_terkini = %s
+                WHERE id = %s
+                """,
+                (
+                    "Selesai (Diterima Customer)",
+                    f"Sudah sampai di tangan pelanggan ({pesanan['alamat']})",
+                    pesanan["id"]
+                )
+            )
+            cur.execute(
+                "INSERT INTO riwayat_pesanan (pesanan_id, waktu, catatan) VALUES (%s, NOW(), %s)",
+                (pesanan["id"], "Pelanggan mengonfirmasi barang sudah diterima dengan baik.")
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    flash(f"Terima kasih! Pesanan {kode_bersih} telah dikonfirmasi sampai di tangan Anda.", "success")
+    return redirect(url_for("pesanan_saya", kode=kode_bersih))
 
     conn = get_db_connection()
     try:
