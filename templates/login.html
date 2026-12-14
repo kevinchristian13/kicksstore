@@ -5,39 +5,69 @@
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0 p-4">
-                <div class="text-center mb-4">
-                    <i class="bi bi-shield-lock display-4 text-primary"></i>
-                    <h3 class="fw-bold mt-2">Login Akun</h3>
-                    <p class="text-muted small">Masuk sebagai Admin atau Pelanggan</p>
-                </div>
-
-                <form method="POST" novalidate>
-                    {{ form.hidden_tag() }}
-                    <div class="mb-3">
-                        {{ form.username.label(class="form-label fw-bold") }}
-                        {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Masukkan username") }}
-                        {% for error in form.username.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
-                        {% endfor %}
+        <div class="col-lg-10 col-xl-9">
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-5 login-showcase p-4 p-lg-5 d-flex flex-column justify-content-between">
+                        <div class="position-relative" style="z-index:2;">
+                            <span class="badge bg-white text-dark mb-3">Akses Role-Based (RBAC)</span>
+                            <h2 class="fw-bold mb-3">Masuk ke KicksStore</h2>
+                            <p class="text-white-50 small mb-4">
+                                Kelola pesanan &amp; inventori sepatu sebagai Admin, atau belanja dan lacak status pengirimanmu sebagai Pelanggan.
+                            </p>
+                        </div>
+                        <div class="position-relative d-grid gap-2 small text-white-50" style="z-index:2;">
+                            <div><i class="bi bi-shield-check text-warning me-2"></i>Password hashing Werkzeug</div>
+                            <div><i class="bi bi-lock-fill text-info me-2"></i>Proteksi CSRF Flask-WTF</div>
+                            <div><i class="bi bi-key-fill text-light me-2"></i>Mendukung JWT API (/api/login)</div>
+                        </div>
                     </div>
+                    <div class="col-md-7 p-4 p-lg-5 bg-white">
+                        <h3 class="fw-bold mb-1">Login Akun</h3>
+                        <p class="text-muted small mb-4">Masukkan username dan password akun Anda</p>
 
-                    <div class="mb-3">
-                        {{ form.password.label(class="form-label fw-bold") }}
-                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Masukkan password") }}
-                        {% for error in form.password.errors %}
-                        <div class="invalid-feedback">{{ error }}</div>
-                        {% endfor %}
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+                            <div class="mb-3">
+                                {{ form.username.label(class="form-label fw-bold") }}
+                                {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Masukkan username") }}
+                                {% for error in form.username.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.password.label(class="form-label fw-bold") }}
+                                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Masukkan password") }}
+                                {% for error in form.password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            {{ form.submit(class="btn btn-primary w-100 btn-lg mt-2") }}
+                        </form>
+
+<p class="text-center text-muted small mt-3 mb-0">
+    Belum punya akun member? <a href="{{ url_for('register') }}" class="fw-bold text-decoration-none">Daftar di sini</a>
+</p>
+
+                        <div class="mt-4 p-3 rounded-4 bg-light border">
+                            <div class="small fw-bold mb-2">
+                                <i class="bi bi-lightning-charge-fill text-signal me-1"></i>Isi Cepat Akun Demo Pengujian:
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-dark" data-demo-user="admin" data-demo-pass="admin123">
+                                    Admin (<code>admin</code>)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-demo-user="kevin" data-demo-pass="kevin123">
+                                    Pelanggan (<code>kevin</code>)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-demo-user="andi" data-demo-pass="andi1234">
+                                    Pelanggan (<code>andi</code>)
+                                </button>
+                            </div>
+                        </div>
                     </div>
-
-                    {{ form.submit(class="btn btn-primary w-100 btn-lg mt-2") }}
-                </form>
-
-                <div class="alert alert-light border mt-4 mb-0 small">
-                    <strong>Akun Demo Pengujian:</strong><br>
-                    Admin: <code>admin</code> / <code>admin123</code><br>
-                    Pelanggan: <code>kevin</code> / <code>kevin123</code>
                 </div>
             </div>
         </div>

@@ -5,31 +5,34 @@
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 p-4">
-                <h3 class="fw-bold mb-2"><i class="bi bi-person-check me-2"></i>Cek Ketersediaan Member</h3>
-                <p class="text-muted small mb-4">Masukkan username (minimal 4 karakter) untuk mengecek status pendaftaran member.</p>
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 p-4 p-lg-5">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-accent-soft mb-3" style="width:52px;height:52px;font-size:1.4rem;">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Cek Ketersediaan Username Member</h3>
+                <p class="text-muted small mb-4">Masukkan username minimal 4 karakter atau gunakan dynamic route <code>/cek-member/&lt;username&gt;</code>.</p>
 
                 <form action="{{ url_for('cek_member') }}" method="GET" class="d-flex gap-2 mb-4">
                     <input type="text" name="u" class="form-control" placeholder="Contoh: kevin atau dewi" value="{{ username or '' }}" required>
-                    <button type="submit" class="btn btn-primary">Cek</button>
+                    <button type="submit" class="btn btn-primary px-4">Cek</button>
                 </form>
 
                 {% if username is not none %}
                     {% if not valid %}
-                    <div class="alert alert-warning mb-0">
-                        <i class="bi bi-exclamation-triangle me-1"></i>
-                        Username <strong>{{ username }}</strong> tidak valid (minimal 4 karakter).
+                    <div class="alert alert-warning mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div>Username <strong class="font-mono">{{ username }}</strong> tidak valid (minimal 4 karakter).</div>
                     </div>
                     {% elif tersedia %}
-                    <div class="alert alert-success mb-0">
-                        <i class="bi bi-check-circle me-1"></i>
-                        Username <strong>{{ username }}</strong> tersedia dan dapat digunakan!
+                    <div class="alert alert-success mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <div>Username <strong class="font-mono">{{ username }}</strong> tersedia dan dapat digunakan!</div>
                     </div>
                     {% else %}
-                    <div class="alert alert-danger mb-0">
-                        <i class="bi bi-x-circle me-1"></i>
-                        Username <strong>{{ username }}</strong> sudah terdaftar sebagai member.
+                    <div class="alert alert-danger mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-x-circle-fill fs-5"></i>
+                        <div>Username <strong class="font-mono">{{ username }}</strong> sudah terdaftar sebagai member.</div>
                     </div>
                     {% endif %}
                 {% endif %}

@@ -4,79 +4,267 @@
 
 {% block content %}
 <div class="container py-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <h2 class="fw-bold mb-0">Dashboard Admin</h2>
-            <p class="text-muted mb-0">Kelola katalog sepatu, stok barang, dan pembersihan stok habis</p>
+            <span class="text-uppercase small fw-bold text-signal" style="letter-spacing:.08em;">Operations Center</span>
+            <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard Operasional Admin</h2>
+            <p class="text-muted mb-0">Verifikasi pembayaran pelanggan, pantau pengiriman real-time, kelola stok, dan lihat ringkasan omzet.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <form action="{{ url_for('hapus_stok_habis') }}" method="POST" onsubmit="return confirm('Hapus semua sepatu dengan stok 0?')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
                 <button type="submit" class="btn btn-outline-danger">
-                    <i class="bi bi-trash-fill me-1"></i>Hapus Stok Habis
+                    <i class="bi bi-trash-fill me-1"></i>Bersihkan Stok 0 ({{ stok_habis }})
                 </button>
             </form>
-            <a href="{{ url_for('tambah_produk') }}" class="btn btn-success">
+            <a href="{{ url_for('tambah_produk') }}" class="btn btn-primary">
                 <i class="bi bi-plus-lg me-1"></i>Tambah Sepatu
             </a>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3">
-                <small class="text-muted">Total Jenis Produk</small>
-                <h3 class="fw-bold mb-0">{{ total_produk }} Model</h3>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small text-muted fw-semibold">Menunggu Approval</span>
+                    <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></span>
+                </div>
+                <h3 class="fw-bold mb-0">{{ menunggu_acc }} <span class="fs-6 fw-normal text-muted">Order</span></h3>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3">
-                <small class="text-muted">Total Stok Tersedia</small>
-                <h3 class="fw-bold text-primary mb-0">{{ total_stok }} Pasang</h3>
+        <div class="col">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small text-muted fw-semibold">Dikemas &amp; Diantar</span>
+                    <span class="kpi-icon bg-accent-soft"><i class="bi bi-truck"></i></span>
+                </div>
+                <h3 class="fw-bold mb-0">{{ dikemas + sedang_diantar }} <span class="fs-6 fw-normal text-muted">Order</span></h3>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm p-3">
-                <small class="text-muted">Produk Stok Habis</small>
-                <h3 class="fw-bold text-danger mb-0">{{ stok_habis }} Model</h3>
+        <div class="col">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small text-muted fw-semibold">Di Tangan Customer</span>
+                    <span class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-bag-check-fill"></i></span>
+                </div>
+                <h3 class="fw-bold mb-0">{{ sudah_diterima }} <span class="fs-6 fw-normal text-muted">Order</span></h3>
+            </div>
+        </div>
+        <div class="col">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small text-muted fw-semibold">Total Stok Gudang</span>
+                    <span class="kpi-icon bg-signal-soft"><i class="bi bi-box-seam"></i></span>
+                </div>
+                <h3 class="fw-bold mb-0">{{ total_stok }} <span class="fs-6 fw-normal text-muted">Pasang</span></h3>
+                {% if stok_menipis > 0 or stok_habis > 0 %}
+                <small class="text-danger fw-semibold">{{ stok_menipis }} menipis &bull; {{ stok_habis }} habis</small>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col">
+            <div class="kpi-card" style="background: linear-gradient(135deg, #11161f 0%, #1d2638 100%); color: #fff; border-color: #11161f;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="small text-white-50 fw-semibold">Nilai Transaksi Aktif</span>
+                    <span class="kpi-icon" style="background: rgba(255,255,255,0.12); color: #fff;"><i class="bi bi-wallet2"></i></span>
+                </div>
+                <h4 class="fw-bold mb-0">Rp {{ total_omzet | rupiah }}</h4>
+                <small class="text-white-50">{{ pesanan_list | length }} total transaksi</small>
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm">
+    <div class="row g-4 mb-4">
+        <div class="col-lg-12">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Distribusi Model per Kategori</h6>
+                    <span class="small text-muted">{{ total_produk }} total model aktif</span>
+                </div>
+                <div class="row g-3">
+                    {% for kat, jml in kategori_counts.items() %}
+                    {% set pct = ((jml / total_produk) * 100) | round(0) if total_produk > 0 else 0 %}
+                    <div class="col-sm-6 col-md-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>{{ kat }}</span>
+                            <span class="text-muted">{{ jml }} model ({{ pct | int }}%)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ pct }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5 overflow-hidden">
+        <div class="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom">
+            <h5 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Daftar Pesanan Customer &amp; Kontrol Pengiriman</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="filter-pill active" data-order-filter="all">Semua</button>
+                <button type="button" class="filter-pill" data-order-filter="Menunggu">Menunggu Approval</button>
+                <button type="button" class="filter-pill" data-order-filter="Dikemas">Dikemas</button>
+                <button type="button" class="filter-pill" data-order-filter="Diantar">Sedang Diantar</button>
+                <button type="button" class="filter-pill" data-order-filter="Selesai">Selesai</button>
+            </div>
+        </div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kode &amp; Customer</th>
+                        <th>Pembayaran</th>
+                        <th>Total</th>
+                        <th>Status &amp; Posisi Pengiriman</th>
+                        <th style="min-width: 290px;">Aksi Admin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pesanan_list %}
+                    <tr data-order-status="{{ p.status }}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold font-mono">{{ p.kode }}</span>
+                                <a href="{{ url_for('invoice_pesanan', kode=p.kode) }}" class="badge bg-light text-dark border text-decoration-none">
+                                    <i class="bi bi-receipt me-1"></i>Invoice
+                                </a>
+                            </div>
+                            <div class="small fw-semibold mt-1">{{ p.nama_pembeli }} <span class="text-muted font-mono">(@{{ p.username }})</span></div>
+                            <div class="small text-muted">{{ p.no_hp }}</div>
+                            <div class="small text-muted">{{ p.alamat }}</div>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ p.pembayaran }}</div>
+                            <code class="small">{{ p.bukti_bayar }}</code>
+                        </td>
+                        <td class="fw-bold text-primary">Rp {{ p.total | rupiah }}</td>
+                        <td>
+                            {% if p.status == 'Menunggu Persetujuan Admin' %}
+                                <span class="badge bg-warning text-dark rounded-pill mb-1">Menunggu Persetujuan Admin</span>
+                            {% elif p.status == 'Disetujui & Dikemas' %}
+                                <span class="badge bg-info text-dark rounded-pill mb-1">Disetujui &amp; Dikemas</span>
+                            {% elif p.status == 'Sedang Diantar' %}
+                                <span class="badge bg-primary rounded-pill mb-1">Sedang Diantar</span>
+                            {% elif p.status == 'Selesai (Diterima Customer)' %}
+                                <span class="badge bg-success rounded-pill mb-1">Sudah di Tangan Customer</span>
+                            {% else %}
+                                <span class="badge bg-danger rounded-pill mb-1">{{ p.status }}</span>
+                            {% endif %}
+
+                            <div class="small text-dark mt-1">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ p.lokasi_terkini }}
+                            </div>
+                            <div class="small mt-1">
+                                {% if p.diterima_customer %}
+                                    <span class="text-success fw-bold"><i class="bi bi-person-check-fill me-1"></i>Sudah diterima customer</span>
+                                {% else %}
+                                    <span class="text-muted"><i class="bi bi-clock me-1"></i>Belum dikonfirmasi customer</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if p.status == 'Menunggu Persetujuan Admin' %}
+                            <div class="d-flex gap-2 mb-2">
+                                <form action="{{ url_for('approve_pesanan', kode=p.kode) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-lg me-1"></i>Approve Bayar
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('tolak_pesanan', kode=p.kode) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Tolak</button>
+                                </form>
+                            </div>
+                            {% endif %}
+
+                            {% if p.status in ['Disetujui & Dikemas', 'Sedang Diantar'] %}
+                            <form action="{{ url_for('kirim_pesanan', kode=p.kode) }}" method="POST" class="mb-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" name="lokasi_terkini" class="form-control" placeholder="Update posisi pengiriman..." value="{{ p.lokasi_terkini }}">
+                                    <button type="submit" class="btn btn-primary">Kirim / Update</button>
+                                </div>
+                                <input type="text" name="kurir" class="form-control form-control-sm" placeholder="Nama kurir (opsional)" value="{{ p.kurir }}">
+                            </form>
+                            {% endif %}
+
+                            {% if p.status == 'Sedang Diantar' and not p.diterima_customer %}
+                            <form action="{{ url_for('tandai_diterima_admin', kode=p.kode) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                                    <i class="bi bi-bag-check me-1"></i>Tandai Diterima Customer
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center border-bottom">
+            <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-signal"></i>Inventori Produk Sepatu ({{ total_produk }} Model)</h5>
+            <a href="{{ url_for('tambah_produk') }}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-plus-circle me-1"></i>Model Baru
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
                     <tr>
                         <th>No</th>
                         <th>Produk</th>
                         <th>Kategori</th>
                         <th>Harga</th>
-                        <th>Stok</th>
-                        <th>Aksi</th>
+                        <th>Status &amp; Update Stok</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for sepatu in sepatu_list %}
                     <tr>
-                        <td>{{ loop.index }}</td>
+                        <td class="font-mono text-muted">{{ '%02d' % loop.index }}</td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <img src="{{ sepatu.gambar }}" class="rounded me-2" style="width: 45px; height: 45px; object-fit: cover;">
-                                <span class="fw-bold">{{ sepatu.nama }}</span>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ sepatu.gambar | img_url }}"
+                                     alt="{{ sepatu.nama }}"
+                                     data-fallback="{{ url_for('static', filename='img/placeholder.svg') }}"
+                                     class="rounded-3 border"
+                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                <div>
+                                    <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="fw-bold text-dark text-decoration-none">
+                                        {{ sepatu.nama }}
+                                    </a>
+                                    <div class="small text-muted font-mono">ID #{{ sepatu.id }}</div>
+                                </div>
                             </div>
                         </td>
-                        <td><span class="badge bg-secondary">{{ sepatu.kategori }}</span></td>
-                        <td>Rp {{ sepatu.harga | rupiah }}</td>
+                        <td><span class="badge bg-light text-dark border rounded-pill">{{ sepatu.kategori }}</span></td>
+                        <td class="fw-semibold">Rp {{ sepatu.harga | rupiah }}</td>
                         <td>
-                            {% if sepatu.stok == 0 %}
-                            <span class="badge bg-danger">Habis (0)</span>
-                            {% else %}
-                            <span class="badge bg-success">{{ sepatu.stok }} pasang</span>
-                            {% endif %}
+                            <form action="{{ url_for('update_stok_produk', sepatu_id=sepatu.id) }}" method="POST" class="d-flex align-items-center gap-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                <input type="number" name="stok" value="{{ sepatu.stok }}" min="0" class="form-control form-control-sm text-center" style="width: 78px;">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Simpan</button>
+                                {% if sepatu.stok == 0 %}
+                                <span class="stok habis ms-1">Habis</span>
+                                {% elif sepatu.stok < 5 %}
+                                <span class="stok sedikit ms-1">Menipis</span>
+                                {% else %}
+                                <span class="stok ms-1">Aman</span>
+                                {% endif %}
+                            </form>
                         </td>
-                        <td>
+                        <td class="text-end">
                             <form action="{{ url_for('hapus_produk', sepatu_id=sepatu.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus {{ sepatu.nama }}?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">
                                     <i class="bi bi-trash"></i> Hapus
                                 </button>

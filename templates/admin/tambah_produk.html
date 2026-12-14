@@ -4,64 +4,83 @@
 
 {% block content %}
 <div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-dark text-white">
-                    <h5 class="mb-0"><i class="bi bi-plus-square me-2"></i>Tambah Produk Sepatu Baru</h5>
-                </div>
-                <div class="card-body p-4">
-                    <form method="POST" enctype="multipart/form-data" novalidate>
-                        {{ form.hidden_tag() }}
+    <div class="mb-4">
+        <span class="text-uppercase small fw-bold text-signal" style="letter-spacing:.08em;">Inventori Admin</span>
+        <h2 class="fw-bold mb-1"><i class="bi bi-plus-square me-2 text-primary"></i>Tambah Produk Sepatu Baru</h2>
+        <p class="text-muted mb-0">Lengkapi detail sepatu dan lihat pratinjau kartu katalog secara langsung di sebelah kanan.</p>
+    </div>
 
-                        <div class="mb-3">
-                            {{ form.nama.label(class="form-label fw-bold") }}
-                            {{ form.nama(class="form-control" + (" is-invalid" if form.nama.errors else ""), placeholder="Contoh: Nike Dunk Low Retro") }}
-                            {% for e in form.nama.errors %}
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 p-4 p-lg-5">
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.nama.label(class="form-label fw-bold") }}
+                        {{ form.nama(class="form-control" + (" is-invalid" if form.nama.errors else ""), placeholder="Contoh: Nike Dunk Low Retro") }}
+                        {% for e in form.nama.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            {{ form.kategori.label(class="form-label fw-bold") }}
+                            {{ form.kategori(class="form-select") }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.harga.label(class="form-label fw-bold") }}
+                            {{ form.harga(class="form-control" + (" is-invalid" if form.harga.errors else ""), placeholder="Contoh: 1500000") }}
+                            {% for e in form.harga.errors %}
                             <div class="invalid-feedback">{{ e }}</div>
                             {% endfor %}
                         </div>
+                    </div>
 
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                {{ form.kategori.label(class="form-label fw-bold") }}
-                                {{ form.kategori(class="form-select") }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form.harga.label(class="form-label fw-bold") }}
-                                {{ form.harga(class="form-control" + (" is-invalid" if form.harga.errors else ""), placeholder="Contoh: 1500000") }}
-                                {% for e in form.harga.errors %}
-                                <div class="invalid-feedback">{{ e }}</div>
-                                {% endfor %}
-                            </div>
-                        </div>
+                    <div class="mb-3">
+                        {{ form.stok.label(class="form-label fw-bold") }}
+                        {{ form.stok(class="form-control" + (" is-invalid" if form.stok.errors else ""), placeholder="Contoh: 10") }}
+                        {% for e in form.stok.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
 
-                        <div class="mb-3">
-                            {{ form.stok.label(class="form-label fw-bold") }}
-                            {{ form.stok(class="form-control" + (" is-invalid" if form.stok.errors else ""), placeholder="Contoh: 10") }}
-                            {% for e in form.stok.errors %}
-                            <div class="invalid-feedback">{{ e }}</div>
-                            {% endfor %}
-                        </div>
+                    <div class="mb-3">
+                        {{ form.deskripsi.label(class="form-label fw-bold") }}
+                        {{ form.deskripsi(class="form-control", rows="3", placeholder="Deskripsi singkat sepatu...") }}
+                    </div>
 
-                        <div class="mb-3">
-                            {{ form.deskripsi.label(class="form-label fw-bold") }}
-                            {{ form.deskripsi(class="form-control", rows="3", placeholder="Deskripsi singkat sepatu...") }}
-                        </div>
+                    <div class="mb-4">
+                        {{ form.gambar.label(class="form-label fw-bold") }}
+                        {{ form.gambar(class="form-control" + (" is-invalid" if form.gambar.errors else "")) }}
+                        {% for e in form.gambar.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                        <small class="text-muted">Upload JPG/PNG/WEBP/AVIF (maksimal 2 MB). Jika kosong, menggunakan foto default.</small>
+                    </div>
 
-                        <div class="mb-4">
-                            {{ form.gambar.label(class="form-label fw-bold") }}
-                            {{ form.gambar(class="form-control" + (" is-invalid" if form.gambar.errors else "")) }}
-                            {% for e in form.gambar.errors %}
-                            <div class="invalid-feedback">{{ e }}</div>
-                            {% endfor %}
-                        </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-dark">Batal</a>
+                        {{ form.submit(class="btn btn-primary px-4") }}
+                    </div>
+                </form>
+            </div>
+        </div>
 
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Batal</a>
-                            {{ form.submit(class="btn btn-primary") }}
-                        </div>
-                    </form>
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 p-4">
+                <small class="text-uppercase fw-bold text-muted mb-3 d-block" style="letter-spacing:.06em;">Pratinjau Kartu Katalog</small>
+                <div class="card card-product shadow-sm position-relative">
+                    <span class="badge badge-kategori" id="livePreviewKat">Lifestyle</span>
+                    <div class="thumb">
+                        <img id="livePreviewImg" src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="Preview Produk">
+                    </div>
+                    <div class="card-body p-4">
+                        <span class="stok mb-2">Stok Baru</span>
+                        <h5 class="card-title fw-bold mb-2" id="livePreviewTitle">Nama Sepatu Baru</h5>
+                        <div class="price" id="livePreviewHarga">Rp 1.500.000</div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice {{ p.kode }} - KicksStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+        <a href="{{ url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('pesanan_saya', kode=p.kode) }}" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Kembali
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer me-2"></i>Cetak / Simpan PDF
+        </button>
+    </div>
+
+    <div class="card shadow-sm border-0 p-4 p-lg-5 mx-auto invoice-sheet" style="max-width: 820px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 border-bottom pb-4 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>
+                    <h3 class="fw-bold mb-0">KicksStore</h3>
+                </div>
+                <p class="text-muted small mb-0">KicksStore Official Sneakers Studio &bull; Surabaya, Indonesia</p>
+            </div>
+            <div class="text-md-end">
+                <div class="text-uppercase small text-muted fw-bold">Invoice Resmi</div>
+                <h4 class="fw-bold font-mono mb-1">{{ p.kode }}</h4>
+                {% if p.status == 'Ditolak Admin' %}
+                <span class="badge bg-danger rounded-pill px-3 py-2">PEMBAYARAN DITOLAK</span>
+                {% elif p.status == 'Menunggu Persetujuan Admin' %}
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">MENUNGGU VERIFIKASI</span>
+                {% else %}
+                <span class="badge bg-success rounded-pill px-3 py-2">LUNAS &amp; TERVERIFIKASI</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-4 h-100">
+                    <div class="small text-muted text-uppercase fw-bold mb-1">Ditagihkan Kepada</div>
+                    <div class="fw-bold">{{ p.nama_pembeli }} <span class="text-muted font-mono">(@{{ p.username }})</span></div>
+                    <div class="small text-muted">{{ p.no_hp }}</div>
+                    <div class="small text-muted mt-1">{{ p.alamat }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-4 h-100">
+                    <div class="small text-muted text-uppercase fw-bold mb-1">Detail Pembayaran &amp; Pengiriman</div>
+                    <div class="small">Metode: <strong>{{ p.pembayaran }}</strong></div>
+                    <div class="small">Referensi: <code class="fw-bold">{{ p.bukti_bayar }}</code></div>
+                    <div class="small">Kurir: <strong>{{ p.kurir }}</strong></div>
+                    <div class="small">Status: <strong>{{ p.status }}</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table align-middle border">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item Sepatu</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Harga Satuan</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in p['items'] %}
+                    <tr>
+                        <td class="fw-semibold">
+                            {{ item.nama }}
+                            {% if item.ukuran %}<span class="text-muted small">(EU {{ item.ukuran }})</span>{% endif %}
+                        </td>
+                        <td class="text-center">{{ item.qty }}</td>
+                        <td class="text-end">Rp {{ item.harga | rupiah }}</td>
+                        <td class="text-end fw-bold">Rp {{ item.subtotal | rupiah }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end text-muted">Ongkos Kirim</td>
+                        <td class="text-end text-success fw-semibold">Gratis</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold fs-5">Total Pembayaran</td>
+                        <td class="text-end fw-bold fs-5 text-primary">Rp {{ p.total | rupiah }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+            <span>Dicetak dari sistem KicksStore Flask Web App.</span>
+            <span>Status Lokasi: {{ p.lokasi_terkini }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

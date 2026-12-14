@@ -1,48 +1,110 @@
 {% extends "base.html" %}
+
 {% block title %}Katalog Sepatu - KicksStore{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-    <div class="row align-items-end mb-4 g-3">
-        <div class="col-md-6">
-            <h1 class="fw-bold h2 mb-1">Katalog sepatu</h1>
-            <p class="text-muted mb-0">{{ sepatu_list | length }} produk{% if kata_cari %} untuk "{{ kata_cari }}"{% endif %}</p>
+    <div class="surface-card shadow-sm p-4 mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-5">
+                <span class="text-uppercase small fw-bold text-signal" style="letter-spacing:.08em;">Koleksi Lengkap</span>
+                <h2 class="fw-bold mb-1">Katalog Produk Sepatu</h2>
+                <p class="text-muted mb-0">Menampilkan <strong>{{ sepatu_list | length }}</strong> model sesuai filter Anda</p>
+            </div>
+            <div class="col-lg-7">
+                <form action="{{ url_for('produk') }}" method="GET" class="row g-2 justify-content-lg-end">
+                    {% if kategori_aktif %}
+                    <input type="hidden" name="kategori" value="{{ kategori_aktif }}">
+                    {% endif %}
+                    <div class="col-sm-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border-color: var(--line); border-radius: 12px 0 0 12px;">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text" name="q" class="form-control border-start-0" style="border-radius: 0 12px 12px 0;" placeholder="Cari nama atau kategori..." value="{{ kata_cari }}">
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <select name="sort" class="form-select" onchange="this.form.submit()">
+                            <option value="" {% if not sort_aktif %}selected{% endif %}>Urutkan: Default</option>
+                            <option value="termurah" {% if sort_aktif == 'termurah' %}selected{% endif %}>Harga Terendah</option>
+                            <option value="termahal" {% if sort_aktif == 'termahal' %}selected{% endif %}>Harga Tertinggi</option>
+                            <option value="stok" {% if sort_aktif == 'stok' %}selected{% endif %}>Stok Terbanyak</option>
+                            <option value="terbaru" {% if sort_aktif == 'terbaru' %}selected{% endif %}>Terbaru</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-dark">Cari</button>
+                        {% if kata_cari or kategori_aktif or sort_aktif %}
+                        <a href="{{ url_for('produk') }}" class="btn btn-outline-secondary">Reset</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="col-md-6">
-            <form action="{{ url_for('produk') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="q" class="form-control" placeholder="Cari nama atau kategori sepatu" value="{{ kata_cari }}">
-                <button type="submit" class="btn btn-dark" aria-label="Cari"><i class="bi bi-search"></i></button>
-                {% if kata_cari %}<a href="{{ url_for('produk') }}" class="btn btn-outline-dark">Reset</a>{% endif %}
-            </form>
+
+        <hr class="my-3" style="border-color: var(--line);">
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-muted fw-semibold me-1">Kategori:</span>
+            <a href="{{ url_for('produk', q=kata_cari, sort=sort_aktif) if (kata_cari or sort_aktif) else url_for('produk') }}"
+               class="filter-pill {% if not kategori_aktif %}active{% endif %}">
+                Semua
+            </a>
+            {% for kat in kategori_list %}
+            <a href="{{ url_for('produk', kategori=kat, q=kata_cari, sort=sort_aktif) }}"
+               class="filter-pill {% if kategori_aktif|lower == kat|lower %}active{% endif %}">
+                {{ kat }}
+            </a>
+            {% endfor %}
         </div>
     </div>
 
     <div class="row g-4">
         {% for sepatu in sepatu_list %}
-        <div class="col-6 col-md-4 col-lg-3">
+        <div class="col-sm-6 col-lg-3">
             <div class="card card-product h-100 shadow-sm position-relative">
                 <span class="badge badge-kategori">{{ sepatu.kategori | title }}</span>
                 <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="thumb d-block">
-                    <img src="{{ url_for('static', filename=sepatu.gambar) }}" alt="{{ sepatu.nama }}" loading="lazy" data-fallback="{{ url_for('static', filename='img/placeholder.svg') }}">
+                    <img src="{{ sepatu.gambar | img_url }}"
+                         alt="{{ sepatu.nama }}"
+                         data-fallback="{{ url_for('static', filename='img/placeholder.svg') }}">
                 </a>
-                <div class="card-body d-flex flex-column p-3">
-                    <h5 class="card-title fw-bold text-truncate mb-1">
-                        <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="text-decoration-none text-dark">{{ sepatu.nama }}</a>
-                    </h5>
-                    <div class="price mb-2">Rp {{ sepatu.harga | rupiah }}</div>
-                    {% if sepatu.stok == 0 %}
-                    <span class="stok habis mb-3">Stok habis</span>
-                    {% elif sepatu.stok < 5 %}
-                    <span class="stok sedikit mb-3">Sisa {{ sepatu.stok }} pasang</span>
-                    {% else %}
-                    <span class="stok mb-3">Stok {{ sepatu.stok }} pasang</span>
-                    {% endif %}
-                    <div class="mt-auto d-flex gap-2">
-                        <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="btn btn-outline-dark btn-sm">Detail</a>
-                        {% if sepatu.stok > 0 %}
-                        <a href="{{ url_for('tambah_keranjang', sepatu_id=sepatu.id) }}" class="btn btn-primary btn-sm flex-grow-1"><i class="bi bi-bag-plus me-1"></i>Beli</a>
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted font-mono">#{{ '%02d' % sepatu.id }}</small>
+                        {% if sepatu.stok == 0 %}
+                        <span class="stok habis">Habis</span>
+                        {% elif sepatu.stok < 5 %}
+                        <span class="stok sedikit">Sisa {{ sepatu.stok }}</span>
                         {% else %}
-                        <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Habis</button>
+                        <span class="stok">Stok {{ sepatu.stok }}</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="card-title fw-bold mb-1">
+                        <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="text-decoration-none text-dark">
+                            {{ sepatu.nama }}
+                        </a>
+                    </h5>
+                    <p class="text-muted small mb-3">{{ sepatu.deskripsi | truncate(65) }}</p>
+
+                    <div class="price mb-3">Rp {{ sepatu.harga | rupiah }}</div>
+
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ url_for('detail_produk', sepatu_id=sepatu.id) }}" class="btn btn-outline-dark btn-sm">
+                            Detail
+                        </a>
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-warning btn-sm flex-grow-1 text-dark fw-semibold">
+                                Kelola Admin
+                            </a>
+                        {% elif sepatu.stok > 0 %}
+                            <a href="{{ url_for('tambah_keranjang', sepatu_id=sepatu.id) }}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="bi bi-cart-plus me-1"></i>Beli
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm flex-grow-1" disabled>Habis</button>
                         {% endif %}
                     </div>
                 </div>
@@ -50,11 +112,11 @@
         </div>
         {% else %}
         <div class="col-12">
-            <div class="text-center py-5 bg-white rounded-4">
-                <i class="bi bi-search display-4 text-muted"></i>
-                <h5 class="mt-3">Sepatu tidak ditemukan</h5>
-                <p class="text-muted">Coba kata kunci lain, misalnya "running" atau "sneakers".</p>
-                <a href="{{ url_for('produk') }}" class="btn btn-dark">Tampilkan semua sepatu</a>
+            <div class="surface-card shadow-sm text-center py-5 px-3">
+                <i class="bi bi-search display-4 text-muted mb-3 d-block"></i>
+                <h4 class="fw-bold">Produk Tidak Ditemukan</h4>
+                <p class="text-muted mb-3">Tidak ada sepatu yang cocok dengan pencarian atau kategori yang dipilih.</p>
+                <a href="{{ url_for('produk') }}" class="btn btn-primary">Tampilkan Semua Sepatu</a>
             </div>
         </div>
         {% endfor %}

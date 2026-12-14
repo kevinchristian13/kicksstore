@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Member - KicksStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-5 login-showcase p-4 p-lg-5 d-flex flex-column justify-content-between">
+                        <div class="position-relative" style="z-index:2;">
+                            <span class="badge bg-white text-dark mb-3">Registrasi Member</span>
+                            <h2 class="fw-bold mb-3">Gabung di KicksStore</h2>
+                            <p class="text-white-50 small mb-4">
+                                Buat akun member untuk belanja sepatu, simpan data pengiriman, dan pantau status pesanan Anda.
+                            </p>
+                        </div>
+                        <div class="position-relative d-grid gap-2 small text-white-50" style="z-index:2;">
+                            <div><i class="bi bi-shield-check text-warning me-2"></i>Password di-hash aman</div>
+                            <div><i class="bi bi-bag-check text-info me-2"></i>Akses keranjang &amp; riwayat order</div>
+                            <div><i class="bi bi-truck text-light me-2"></i>Lacak pengiriman real-time</div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 p-4 p-lg-5 bg-white">
+                        <h3 class="fw-bold mb-1">Daftar Member Baru</h3>
+                        <p class="text-muted small mb-4">Lengkapi data di bawah ini untuk membuat akun</p>
+
+                        <form method="POST" novalidate>
+                            {{ form.hidden_tag() }}
+
+                            <div class="mb-3">
+                                {{ form.nama_lengkap.label(class="form-label fw-bold") }}
+                                {{ form.nama_lengkap(class="form-control" + (" is-invalid" if form.nama_lengkap.errors else ""), placeholder="Masukkan nama lengkap") }}
+                                {% for error in form.nama_lengkap.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.username.label(class="form-label fw-bold") }}
+                                {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Pilih username (huruf/angka)") }}
+                                {% for error in form.username.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.no_hp.label(class="form-label fw-bold") }}
+                                {{ form.no_hp(class="form-control" + (" is-invalid" if form.no_hp.errors else ""), placeholder="Contoh: 081234567890 (opsional)") }}
+                                {% for error in form.no_hp.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.alamat.label(class="form-label fw-bold") }}
+                                {{ form.alamat(class="form-control" + (" is-invalid" if form.alamat.errors else ""), rows="2", placeholder="Alamat pengiriman (opsional)") }}
+                                {% for error in form.alamat.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.password.label(class="form-label fw-bold") }}
+                                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Minimal 6 karakter") }}
+                                {% for error in form.password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form.konfirmasi_password.label(class="form-label fw-bold") }}
+                                {{ form.konfirmasi_password(class="form-control" + (" is-invalid" if form.konfirmasi_password.errors else ""), placeholder="Ulangi password") }}
+                                {% for error in form.konfirmasi_password.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            {{ form.submit(class="btn btn-primary w-100 btn-lg mt-2") }}
+                        </form>
+
+                        <p class="text-center text-muted small mt-4 mb-0">
+                            Sudah punya akun? <a href="{{ url_for('login') }}" class="fw-bold text-decoration-none">Masuk di sini</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
