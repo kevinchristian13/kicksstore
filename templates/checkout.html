@@ -42,9 +42,14 @@
                         <strong>Info Pembayaran:</strong> Transfer ke Rekening BCA <code>123-456-7890</code> a.n. <strong>KicksStore Indonesia</strong> lalu cantumkan nomor referensi di bawah.
                     </div>
 
-                    <div class="mb-3">
+                    <div class="alert alert-light border small mb-3" id="infoPembayaran">
+                        <i class="bi bi-bank me-1 text-primary"></i>
+                        <strong>Info Pembayaran:</strong> Transfer ke Rekening BCA <code>123-456-7890</code> a.n. <strong>KicksStore Indonesia</strong> lalu cantumkan nomor referensi di bawah.
+                    </div>
+
+                    <div class="mb-3" id="buktiBayarGroup">
                         {{ form.bukti_bayar.label(class="form-label fw-bold") }}
-                        {{ form.bukti_bayar(class="form-control font-mono" + (" is-invalid" if form.bukti_bayar.errors else ""), placeholder="Contoh: TRF-BCA-123456") }}
+                        {{ form.bukti_bayar(class="form-control font-mono" + (" is-invalid" if form.bukti_bayar.errors else ""), placeholder="Contoh: TRF-BCA-123456", id="buktiBayarInput") }}
                         {% for e in form.bukti_bayar.errors %}
                         <div class="invalid-feedback">{{ e }}</div>
                         {% endfor %}
@@ -96,15 +101,32 @@
 document.addEventListener('DOMContentLoaded', function () {
     const select = document.getElementById('metodePembayaran');
     const info = document.getElementById('infoPembayaran');
+    const buktiGroup = document.getElementById('buktiBayarGroup');
+    const buktiInput = document.getElementById('buktiBayarInput');
     if (!select || !info) return;
+
     const hints = {
         'Transfer Bank (BCA / Mandiri)': '<i class="bi bi-bank me-1 text-primary"></i><strong>Info Pembayaran:</strong> Transfer ke Rekening BCA <code>123-456-7890</code> a.n. <strong>KicksStore Indonesia</strong> lalu cantumkan nomor referensi di bawah.',
         'E-Wallet (GoPay / OVO / DANA)': '<i class="bi bi-wallet2 me-1 text-primary"></i><strong>Info Pembayaran:</strong> Kirim ke GoPay/OVO/DANA <code>0812-0000-2026</code> a.n. <strong>KicksStore</strong> dan masukkan ID transaksi.',
-        'COD (Bayar di Tempat)': '<i class="bi bi-cash-coin me-1 text-success"></i><strong>Info COD:</strong> Bayar langsung ke kurir saat paket tiba. Isi kode referensi dengan <code>COD-OK</code>.'
+        'COD (Bayar di Tempat)': '<i class="bi bi-cash-coin me-1 text-success"></i><strong>Info COD:</strong> Bayar langsung ke kurir saat paket tiba. Anda tidak perlu mengisi nomor referensi/resi.'
     };
-    select.addEventListener('change', function () {
+
+    function toggleBuktiBayar() {
+        const isCOD = select.value === 'COD (Bayar di Tempat)';
         info.innerHTML = hints[select.value] || hints['Transfer Bank (BCA / Mandiri)'];
-    });
+        if (buktiGroup) {
+            buktiGroup.style.display = isCOD ? 'none' : 'block';
+        }
+        if (buktiInput) {
+            buktiInput.disabled = isCOD;
+            if (isCOD) {
+                buktiInput.value = '';
+            }
+        }
+    }
+
+    toggleBuktiBayar();
+    select.addEventListener('change', toggleBuktiBayar);
 });
 </script>
 {% endblock %}

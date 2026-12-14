@@ -1,7 +1,22 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
-from wtforms import StringField, PasswordField, SelectField, IntegerField, TextAreaField, SubmitField
-from wtforms.validators import DataRequired, Length, NumberRange, Optional, EqualTo
+from wtforms import (
+    StringField,
+    PasswordField,
+    TextAreaField,
+    SelectField,
+    IntegerField,
+    DecimalField,
+    SubmitField,
+)
+from wtforms.validators import (
+    DataRequired,
+    Length,
+    Optional,
+    ValidationError,
+    NumberRange,
+    EqualTo,
+)
 
 class LoginForm(FlaskForm):
     username = StringField("Username", validators=[DataRequired(message="Username wajib diisi"), Length(min=3, max=30)])
@@ -24,17 +39,28 @@ class ProdukForm(FlaskForm):
     submit = SubmitField("Simpan Produk")
 
 class CheckoutForm(FlaskForm):
-    nama_pembeli = StringField("Nama Lengkap Pembeli", validators=[DataRequired(message="Nama pembeli wajib diisi"), Length(min=3, max=60)])
-    no_hp = StringField("Nomor WhatsApp / HP", validators=[DataRequired(message="Nomor HP wajib diisi"), Length(min=9, max=16)])
-    pembayaran = SelectField("Metode Pembayaran", choices=[
-        ("Transfer Bank (BCA / Mandiri)", "Transfer Bank (BCA / Mandiri)"),
-        ("E-Wallet (GoPay / OVO / DANA)", "E-Wallet (GoPay / OVO / DANA)"),
-        ("COD (Bayar di Tempat)", "COD (Bayar di Tempat)")
-    ])
-    bukti_bayar = StringField("Kode / No. Referensi Pembayaran", validators=[DataRequired(message="Masukkan kode/ref pembayaran"), Length(min=3, max=40)])
-    alamat = TextAreaField("Alamat Lengkap Pengiriman", validators=[DataRequired(message="Alamat wajib diisi"), Length(min=10, message="Masukkan alamat lengkap minimal 10 karakter")])
-    submit = SubmitField("Kirim Pembayaran & Ajukan Pesanan")
-    from wtforms.validators import EqualTo, Optional
+    nama_pembeli = StringField("Nama Pembeli", validators=[DataRequired(), Length(max=120)])
+    no_hp = StringField("No. HP", validators=[DataRequired(), Length(max=25)])
+    pembayaran = SelectField(
+        "Metode Pembayaran",
+        choices=[
+            ("Transfer Bank (BCA / Mandiri)", "Transfer Bank (BCA / Mandiri)"),
+            ("E-Wallet (GoPay / OVO / DANA)", "E-Wallet (GoPay / OVO / DANA)"),
+            ("COD (Bayar di Tempat)", "COD (Bayar di Tempat)"),
+        ],
+    )
+    bukti_bayar = StringField(
+        "No. Referensi / Bukti Bayar",
+        validators=[Optional(), Length(max=100)],
+    )
+    alamat = TextAreaField("Alamat Pengiriman", validators=[DataRequired()])
+    submit = SubmitField("Konfirmasi & Bayar")
+
+    def validate_bukti_bayar(self, field):
+        metode = (self.pembayaran.data or "").strip()
+        nilai = (field.data or "").strip()
+        if metode != "COD (Bayar di Tempat)" and not nilai:
+            raise ValidationError("Nomor referensi atau bukti pembayaran wajib diisi.")
 
 class RegisterForm(FlaskForm):
     nama_lengkap = StringField(

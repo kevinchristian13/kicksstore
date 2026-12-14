@@ -271,7 +271,7 @@ def cek_member(username=None):
         conn = get_db_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT id FROM members WHERE username = %s", (u,))
+                cur.execute("SELECT id FROM users WHERE username = %s", (u,))
                 tersedia = cur.fetchone() is None
         finally:
             conn.close()
@@ -882,7 +882,7 @@ def hapus_keranjang(sepatu_id):
 def checkout():
     cart = session.get("cart", {})
     if not cart:
-        flash("Keranjang belanja Anda masih kosong!", "warning")
+        flash("Keranjang belanja Anda masih kosong.", "warning")
         return redirect(url_for("produk"))
 
     cart_sizes = session.get("cart_sizes", {})
@@ -902,15 +902,21 @@ def checkout():
                 "subtotal": subtotal
             })
 
+    if not items:
+        flash("Produk di keranjang tidak ditemukan.", "warning")
+        return redirect(url_for("produk"))
+
     form = CheckoutForm()
-    if not form.nama_pembeli.data:
+    if request.method == "GET" and not form.nama_pembeli.data:
         form.nama_pembeli.data = session.get("nama_lengkap", "")
 
     if form.validate_on_submit():
+        pembayaran = form.pembayaran.data
+        bukti_input = (form.bukti_bayar.data or "").strip()
+
         conn = get_db_connection()
         try:
             with conn.cursor() as cur:
-                # Ambil user_id dari database berdasarkan username session
                 cur.execute("SELECT id FROM users WHERE username = %s", (session.get("username"),))
                 user_row = cur.fetchone()
                 if not user_row:
@@ -920,7 +926,13 @@ def checkout():
                 cur.execute("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM pesanan")
                 next_id = cur.fetchone()["next_id"]
                 kode_order = f"ORD-{1000 + next_id}"
-                bukti_ref = form.bukti_bayar.data.strip() if form.bukti_bayar.data else f"PAY-{1000 + next_id}"
+
+                if bukti_input:
+                    bukti_ref = bukti_input
+                elif pembayaran == "COD (Bayar di Tempat)":
+                    bukti_ref = "COD"
+                else:
+                    bukti_ref = f"PAY-{1000 + next_id}"
 
                 cur.execute(
                     """
@@ -937,7 +949,7 @@ def checkout():
                         form.nama_pembeli.data.strip(),
                         form.no_hp.data.strip(),
                         form.alamat.data.strip(),
-                        form.pembayaran.data,
+                        pembayaran,
                         bukti_ref,
                         total_harga,
                         "Menunggu Persetujuan Admin",
@@ -968,7 +980,7 @@ def checkout():
 
                 cur.execute(
                     "INSERT INTO riwayat_pesanan (pesanan_id, waktu, catatan) VALUES (%s, NOW(), %s)",
-                    (pesanan_id, f"Pembayaran ({form.pembayaran.data}, Ref: {bukti_ref}) dikirim. Menunggu approval Admin.")
+                    (pesanan_id, f"Pembayaran ({pembayaran}, Ref: {bukti_ref}) dikirim. Menunggu approval Admin.")
                 )
             conn.commit()
         finally:
@@ -1037,9 +1049,10 @@ def invoice_pesanan(kode):
     pesanan = cari_pesanan(kode)
     if not pesanan:
         abort(404)
-    if session.get("role") != "admin" and pesanan["username"] != session.get("username"):
-        abort(403)
     return render_template("invoice.html", p=pesanan)
+
+
+
 
 
 # --- ENDPOINT REST API DENGAN JWT ---
