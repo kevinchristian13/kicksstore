@@ -530,20 +530,25 @@ def admin_dashboard():
 def tambah_produk():
     form = ProdukForm()
     if form.validate_on_submit():
-        gambar_path = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+        gambar_default = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+        url_input = (getattr(form, "gambar_url", None).data or "").strip() if hasattr(form, "gambar_url") else ""
         file = form.gambar.data
-        if file and file.filename:
-            filename = secure_filename(file.filename)
-            if filename:
-                upload_dir = app.config["UPLOAD_FOLDER"]
-                try:
-                    os.makedirs(upload_dir, exist_ok=True)
-                    file.save(os.path.join(upload_dir, filename))
-                    if not os.environ.get("VERCEL"):
-                        gambar_path = f"img/uploads/{filename}"
-                except OSError:
-                    flash("Upload file lokal tidak tersedia di hosting ini; memakai gambar default.", "warning")
 
+        if url_input and (url_input.startswith("https://") or url_input.startswith("http://")):
+            gambar_path = url_input
+        else:
+            gambar_path = gambar_default
+            if file and file.filename:
+                filename = secure_filename(file.filename)
+                if filename:
+                    upload_dir = app.config["UPLOAD_FOLDER"]
+                    try:
+                        os.makedirs(upload_dir, exist_ok=True)
+                        file.save(os.path.join(upload_dir, filename))
+                        if not os.environ.get("VERCEL"):
+                            gambar_path = f"img/uploads/{filename}"
+                    except OSError:
+                        flash("Upload file lokal tidak tersedia di hosting ini; memakai gambar default atau URL.", "warning")
 
         conn = get_db_connection()
         try:

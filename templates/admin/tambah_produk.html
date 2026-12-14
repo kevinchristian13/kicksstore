@@ -51,6 +51,15 @@
                         {{ form.deskripsi(class="form-control", rows="3", placeholder="Deskripsi singkat sepatu...") }}
                     </div>
 
+                    <div class="mb-3">
+                        {{ form.gambar_url.label(class="form-label fw-bold") }}
+                        {{ form.gambar_url(class="form-control" + (" is-invalid" if form.gambar_url.errors else ""), placeholder="https://contoh.com/sepatu-ortus.jpg") }}
+                        {% for e in form.gambar_url.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                        <small class="text-muted">Tempel link gambar langsung (JPG/PNG/WEBP) agar foto tampil di Vercel.</small>
+                    </div>
+
                     <div class="mb-4">
                         {{ form.gambar.label(class="form-label fw-bold") }}
                         {{ form.gambar(class="form-control" + (" is-invalid" if form.gambar.errors else "")) }}
